@@ -2,7 +2,7 @@
 
 **Repository:** [github.com/Aadhavm10/MyNotch](https://github.com/Aadhavm10/MyNotch)
 
-MyNotch turns the MacBook's camera notch into a small, always-there control center. At rest it looks like the normal notch, with a few live indicators beside it. Hover over it and it opens into a panel with your music, calendar, a Pomodoro timer, a file tray, clipboard history, recent screenshots and sound output controls.
+MyNotch turns the MacBook's camera notch into a small, always-there control center. At rest it looks like the normal notch, with a few live indicators beside it. Hover over it and it opens into a panel with your music, calendar, Claude usage, a Pomodoro timer, a file tray, clipboard history, recent screenshots and sound output controls.
 
 It's a personal, open-source take on apps like [NotchNook](https://lo.cafe/notchnook). It's written in Swift (SwiftUI + AppKit), has no Dock icon, lives in the menu bar, and starts at login. Macs without a notch get a drawn "fake" notch.
 
@@ -30,7 +30,8 @@ Hover over the notch (or click it, if you prefer) to open it. The header has one
 
 | Tab | What it does |
 |---|---|
-| **Nook** ▦ | The main widgets: **Media**, **Calendar** and **Pomodoro**. **Shortcuts** and a webcam **Mirror** can be added in Settings. |
+| **Nook** ▦ | The main widgets: **Media**, **Calendar** and **Claude Usage**. **Shortcuts** and a webcam **Mirror** can be added in Settings. |
+| **Pomodoro** ⏲ | Focus and break cycles with a big progress ring, play/skip/reset, buttons to start any phase right away, today's goal and a 7-day history. |
 | **Tray** 📥 | Drag files from Finder onto the notch to keep them handy. Drag them back out, open them, AirDrop or share them, or clear the tray (it asks first). |
 | **Clipboard** 📋 | Everything you've copied (text, links, colors, images, Finder files). Click a card to copy it again; pin favorites. Password managers' copies are never recorded. |
 | **Screenshots** 📸 | Your recent screenshots and screen recordings. Click to copy, drag into any app, keep in the tray, or move to the Trash. |
@@ -57,25 +58,28 @@ Converted files are saved **next to the original** (`photo.png`, then `photo 2.p
 ### Widgets in the Nook
 - **Media**: album art (click it to jump to the app), title and artist, a draggable scrubber, play/pause/skip, and a visualizer tinted by the artwork. Works with Spotify, Apple Music, Safari, Chrome and anything else that reports Now Playing to macOS.
 - **Calendar**: today's and upcoming events from the calendars you choose. Click an event to open Calendar.
-- **Pomodoro**: focus and break cycles with a progress ring, play/skip/reset, a daily goal and a 7-day history. Plays a sound and shows a notification when a phase ends.
+- **Claude Usage**: how much of your Claude plan you've used, like `/usage` in Claude Code. One bar for the current session (the 5-hour window) and one for the week, each with when it resets. The white tick on a bar is where you'd be at an even pace, so a bar past its tick means you're using it up faster than the window runs out. Hover a bar for details (including Opus- or Sonnet-only weekly limits, if your plan has them). Needs Claude Code installed and logged in on this Mac.
 - **Shortcuts** (optional): buttons that run the Siri Shortcuts you pick.
 - **Mirror** (optional): a live webcam preview for checking yourself before a call. The camera only runs while the Nook is open.
+
+### Pomodoro
+Pomodoro has its own tab, next to the Nook. It cycles focus and breaks, with a long break every few rounds. Start, pause, skip or reset, or start a focus session, short break or long break directly. It plays a sound and shows a notification when a phase ends. While a session runs, the countdown also shows in the closed notch and in the header of the other tabs.
 
 ### Customization
 Everything is in **Settings** (menu bar icon → Settings…, or the ⚙ in the notch):
 - **General**: open on hover or click, hover and close delays, open the tray when you drag in files, haptics, fake notch on screens without one, live activities, launch at login.
 - **Layout**: Nook and tab sizes, widget spacing and dividers, padding, corner radius, notch width fine-tuning. "Keep the notch open while editing" lets you watch changes live.
-- **Widgets**: which widgets appear in the Nook and in what order, calendar selection, Shortcuts buttons, Mirror camera.
+- **Widgets**: which widgets appear in the Nook and in what order, calendar selection, Claude Usage status and refresh, Shortcuts buttons, Mirror camera.
 - **Convert**: turn the donut off, choose whether results go to the Tray, JPG/HEIC quality, and whether ffmpeg was found.
 - **Pomodoro**, **Tray**, **Clipboard**, **Screenshots**: durations and alerts, storage and retention, history size, ignored apps, and so on.
 
 ### Menu bar and automation
-The menu bar icon has Open Notch, Open Tray, Hide/Show Notch, Pomodoro controls, Settings and Quit.
+The menu bar icon has Open Notch, Open Pomodoro, Open Tray, Hide/Show Notch, Pomodoro controls, your Claude usage, Settings and Quit.
 MyNotch also responds to `mynotch://` links, which you can use from Shortcuts, Raycast, Alfred or a script:
 
 | URL | Action |
 |---|---|
-| `mynotch://open` | Open the notch (add `?tab=nook`, `tray`, `clipboard`, `screenshots` or `sound`) |
+| `mynotch://open` | Open the notch (add `?tab=nook`, `pomodoro`, `tray`, `clipboard`, `screenshots` or `sound`) |
 | `mynotch://close` | Close the notch |
 | `mynotch://settings` | Open Settings |
 | `mynotch://pomodoro/toggle` · `/skip` · `/reset` | Control the Pomodoro timer |
@@ -130,6 +134,7 @@ macOS asks for each permission the first time a feature needs it:
 | **Notifications** | You first start a Pomodoro | End-of-phase alerts |
 | **Camera** | You turn on the Mirror | Mirror widget |
 | **Automation** (may not be asked) | You first run a Shortcut | Shortcuts widget |
+| **Keychain** (usually not asked) | Claude Usage first loads | Reading Claude Code's sign-in. If macOS asks, choose **Always Allow**. |
 
 If you denied one by accident, turn it back on in **System Settings → Privacy & Security**.
 
@@ -183,13 +188,14 @@ open -a "$PWD/build/DerivedData/Build/Products/Debug/MyNotch.app" "mynotch://deb
                                                      │  │
                  ┌──────────────────────────── SwiftUI │ ───────────────────────────────┐
                  │ NotchRootView ─► ClosedNotchView (live activities)                    │
-                 │               └► OpenNotchView ─► Nook widgets / Tray / Clipboard /   │
-                 │                                   Screenshots / Sound                  │
+                 │               └► OpenNotchView ─► Nook widgets / Pomodoro / Tray /    │
+                 │                                   Clipboard / Screenshots / Sound     │
                  └───────────────────────────────────────────────────────────────────────┘
                                                      ▲
    Feature services (singletons, @Observable) ───────┘
    NowPlayingModel · TrayStore · ClipboardStore · ScreenshotStore · AudioOutputService ·
-   CalendarService · ShortcutsService · CameraService · PomodoroTimer · SettingsStore
+   CalendarService · ShortcutsService · CameraService · PomodoroTimer · ClaudeUsageService ·
+   SettingsStore
 ```
 
 The app is **SwiftUI for everything you see** and **AppKit for everything around it**: the floating window, mouse tracking, drag and drop, the menu bar, sharing and the Settings window. Each feature is a self-contained service (an `@Observable` singleton) plus a view. The view model decides what's on screen; the views simply read from the services, so changes appear instantly.
@@ -213,7 +219,8 @@ MyNotch/
     ├── Features/
     │   ├── Media/        MediaRemoteAdapter, NowPlayingModel, MediaWidget, VisualizerView
     │   ├── Calendar/     CalendarService, CalendarWidget
-    │   ├── Pomodoro/     PomodoroTimer (+ stats), PomodoroWidget
+    │   ├── Pomodoro/     PomodoroTimer (+ stats), PomodoroView (the tab)
+    │   ├── ClaudeUsage/  ClaudeUsageService (+ sign-in reading), ClaudeUsageWidget
     │   ├── Shortcuts/    ShortcutsService, ShortcutsWidget
     │   ├── Mirror/       CameraService, MirrorWidget
     │   ├── Tray/         TrayStore, TrayView, Thumbnailer, Share
@@ -293,6 +300,12 @@ Since macOS 15.4, apps can no longer call Apple's private **MediaRemote** framew
 - **Shortcuts**: lists shortcuts with `/usr/bin/shortcuts list`, and runs one with `shortcuts run "<name>"` in the background.
 - **Mirror**: an `AVCaptureSession` shown through a mirrored preview layer. It only runs while the Nook is open, so the camera light never stays on.
 
+#### Claude Usage
+- `ClaudeUsageService` asks the same endpoint Claude Code's `/usage` uses (`api.anthropic.com/api/oauth/usage`) for the 5-hour and 7-day limits. It isn't a documented public API, so it may change.
+- It signs in with **Claude Code's own login**. That's the `Claude Code-credentials` item in your login keychain, read with `/usr/bin/security` (the tool Claude Code saves it with, so macOS normally doesn't ask), or `~/.claude/.credentials.json` if there's no keychain item.
+- The token is only read and kept in memory. MyNotch never renews or rewrites it, so it can't sign Claude Code out. When it expires, the widget says so and keeps the last numbers dimmed until Claude Code renews the token the next time you use it.
+- It refreshes when the Nook opens (at most once a minute) and every 5 minutes in the background while the widget is turned on. A window whose reset time has passed shows 0% straight away, even before the next refresh.
+
 #### Pomodoro
 `PomodoroTimer` stores the **end time** of the current phase rather than counting down seconds, so the timer stays correct across sleep. It cycles focus → short break (with a long break every N rounds), can auto-start the next phase, and plays a sound and posts a notification at the end of each phase. Completed sessions are counted per day in `UserDefaults` for the daily goal and 7-day history.
 
@@ -302,6 +315,7 @@ Since macOS 15.4, apps can no longer call Apple's private **MediaRemote** framew
 | Settings, Pomodoro stats | `UserDefaults` domain `com.aadhav.MyNotch` |
 | Tray files | `~/Library/Application Support/MyNotch/Tray/` (+ `tray.json`) |
 | Clipboard history | `~/Library/Application Support/MyNotch/Clipboard/` |
+| Claude usage | Not stored. Fetched with Claude Code's sign-in, which stays where Claude Code keeps it. |
 | Screenshots | Not copied. Shown from where macOS saved them. |
 
 ### Signing, sandbox and login item
@@ -320,6 +334,7 @@ Since macOS 15.4, apps can no longer call Apple's private **MediaRemote** framew
 | Permission prompts after every rebuild | You're signing ad-hoc. Run `sh scripts/make-signing-cert.sh` and make sure `project.yml` uses `MyNotch Local Signing`. |
 | Doesn't start at login | Run `./scripts/install.sh` so the copy in `/Applications` registers itself, and approve MyNotch in **System Settings → General → Login Items**. |
 | Two notch apps fighting | Quit NotchNook (or similar apps) and remove them from Login Items. |
+| Claude Usage says "Log in" or "Sign-in expired" | Run `claude` in Terminal (log in with `/login` if asked), then click ↻ on the widget. It needs a Claude subscription login; an API key has no plan limits to show. |
 
 ---
 

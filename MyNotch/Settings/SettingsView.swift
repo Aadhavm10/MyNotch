@@ -153,6 +153,7 @@ private struct WidgetsPane: View {
     private let shortcuts = ShortcutsService.shared
     private let calendar = CalendarService.shared
     private let camera = CameraService.shared
+    private let claude = ClaudeUsageService.shared
 
     var body: some View {
         Form {
@@ -199,6 +200,19 @@ private struct WidgetsPane: View {
             .onChange(of: settings.widgets.calendarIDs) { calendar.refresh() }
             .onChange(of: settings.widgets.calendarDaysAhead) { calendar.refresh() }
 
+            Section("Claude Usage") {
+                LabeledContent("Status") {
+                    HStack {
+                        Text(claudeStatus).foregroundStyle(.secondary)
+                        if claude.isRefreshing { ProgressView().controlSize(.small) }
+                    }
+                }
+                Button("Refresh Now") { claude.refresh() }
+                    .disabled(claude.isRefreshing)
+                Text("Shows your current session (5-hour) and weekly limits, like /usage in Claude Code. It uses the Claude account you're logged in to in Claude Code (run `claude`, then `/login`) and only reads your usage; it never changes your sign-in. If the sign-in expires, using Claude Code renews it.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             Section {
                 SliderRow(title: "Button width", value: $settings.widgets.shortcutButtonWidth, range: 70 ... 220, step: 5)
                 if shortcuts.all.isEmpty {
@@ -243,6 +257,18 @@ private struct WidgetsPane: View {
                 }
             }
             .onAppear { camera.refreshDevices() }
+        }
+    }
+
+    private var claudeStatus: String {
+        switch claude.problem {
+        case .notSignedIn: return "Not logged in to Claude Code"
+        case .signInExpired: return "Sign-in expired. Run Claude Code to renew it"
+        case let .failed(message): return "Couldn't refresh: \(message)"
+        case nil:
+            guard let updated = claude.lastUpdated else { return "Not loaded yet" }
+            let plan = claude.plan.map { "\($0) plan · " } ?? ""
+            return "\(plan)updated \(updated.formatted(date: .omitted, time: .shortened))"
         }
     }
 

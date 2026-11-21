@@ -9,16 +9,16 @@ enum OpenMode: String, Codable, CaseIterable, Identifiable {
 }
 
 enum WidgetKind: String, Codable, CaseIterable, Identifiable {
-    case media, calendar, shortcuts, mirror, pomodoro
+    case media, calendar, claudeUsage, shortcuts, mirror
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .media: "Media"
         case .calendar: "Calendar"
+        case .claudeUsage: "Claude Usage"
         case .shortcuts: "Shortcuts"
         case .mirror: "Mirror"
-        case .pomodoro: "Pomodoro"
         }
     }
 
@@ -26,9 +26,21 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .media: "music.note"
         case .calendar: "calendar"
+        case .claudeUsage: "chart.bar.fill"
         case .shortcuts: "square.stack.3d.up"
         case .mirror: "camera"
-        case .pomodoro: "timer"
+        }
+    }
+
+    /// Pomodoro used to be a Nook widget; it's a tab now, and Claude Usage takes its place in a saved layout.
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        if raw == "pomodoro" {
+            self = .claudeUsage
+        } else if let kind = WidgetKind(rawValue: raw) {
+            self = kind
+        } else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Unknown widget \(raw)"))
         }
     }
 }
@@ -57,7 +69,7 @@ struct LayoutSettings: Codable, Equatable {
 }
 
 struct WidgetSettings: Codable, Equatable {
-    var enabled: [WidgetKind] = [.media, .calendar, .pomodoro] // Mirror is opt-in (Settings → Widgets → Mirror)
+    var enabled: [WidgetKind] = [.media, .calendar, .claudeUsage] // Mirror is opt-in (Settings → Widgets → Mirror)
     var calendarIDs: [String] = [] // empty = all calendars
     var calendarDaysAhead: Int = 2
     var shortcuts: [String] = []

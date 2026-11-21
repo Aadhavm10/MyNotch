@@ -13,6 +13,7 @@ struct OpenNotchView: View {
             Group {
                 switch vm.tab {
                 case .nook: NookView(vm: vm)
+                case .pomodoro: PomodoroView(timer: vm.pomodoro)
                 case .tray: TrayView(vm: vm)
                 case .clipboard: ClipboardView(vm: vm)
                 case .screenshots: ScreenshotShelfView(vm: vm)
@@ -48,7 +49,7 @@ struct OpenNotchView: View {
             Color.clear.frame(width: vm.headerNotchGap)
 
             HStack(spacing: NotchViewModel.headerSpacing) {
-                if vm.pomodoro.isActive, vm.tab != .nook || !vm.settings.widgets.enabled.contains(.pomodoro) {
+                if vm.pomodoro.isActive, vm.tab != .pomodoro {
                     Text(vm.pomodoro.remainingText)
                         .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
                         .foregroundStyle(vm.pomodoro.phase.color)
@@ -130,8 +131,7 @@ struct NookView: View {
     private func weight(_ kind: WidgetKind) -> CGFloat {
         switch kind {
         case .media: 1.5
-        case .pomodoro: 1.2
-        case .calendar, .shortcuts: 1
+        case .calendar, .claudeUsage, .shortcuts: 1
         case .mirror: 0 // fixed width
         }
     }
@@ -142,7 +142,7 @@ struct NookView: View {
         case .calendar: CalendarWidget()
         case .shortcuts: ShortcutsWidget()
         case .mirror: MirrorWidget()
-        case .pomodoro: PomodoroWidget(timer: vm.pomodoro)
+        case .claudeUsage: ClaudeUsageWidget()
         }
     }
 }

@@ -9,12 +9,13 @@ enum NotchStatus: Equatable {
 }
 
 enum NotchTab: String, CaseIterable, Identifiable {
-    case nook, tray, clipboard, screenshots, sound
+    case nook, pomodoro, tray, clipboard, screenshots, sound
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .nook: "Nook"
+        case .pomodoro: "Pomodoro"
         case .tray: "Tray"
         case .clipboard: "Clipboard"
         case .screenshots: "Screenshots"
@@ -25,6 +26,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .nook: "square.grid.2x2"
+        case .pomodoro: "timer"
         case .tray: "tray.full"
         case .clipboard: "doc.on.clipboard"
         case .screenshots: "camera.viewfinder"
@@ -83,7 +85,7 @@ final class NotchViewModel {
             switch tab {
             case .clipboard: settings.clipboard.enabled
             case .screenshots: settings.screenshots.enabled
-            case .nook, .tray, .sound: true
+            case .nook, .pomodoro, .tray, .sound: true
             }
         }
     }
@@ -132,7 +134,7 @@ final class NotchViewModel {
         let layout = settings.layout
         let wanted: CGSize = switch tab {
         case .nook: CGSize(width: layout.nookWidth + fixedWidgetsWidth, height: layout.nookHeight)
-        case .tray, .clipboard, .screenshots, .sound: CGSize(width: layout.trayWidth, height: layout.trayHeight)
+        case .pomodoro, .tray, .clipboard, .screenshots, .sound: CGSize(width: layout.trayWidth, height: layout.trayHeight)
         }
         var width = max(wanted.width, minimumOpenWidth)
         if screenFrame.width > 0 {
@@ -175,7 +177,7 @@ final class NotchViewModel {
     func fixedWidth(of kind: WidgetKind, rowHeight: CGFloat) -> CGFloat? {
         switch kind {
         case .mirror: rowHeight
-        case .media, .calendar, .shortcuts, .pomodoro: nil
+        case .media, .calendar, .claudeUsage, .shortcuts: nil
         }
     }
 
