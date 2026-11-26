@@ -8,6 +8,8 @@ DEST=/Applications/MyNotch.app
 BUILT="$ROOT/build/DerivedData/Build/Products/Release/MyNotch.app"
 
 cd "$ROOT"
+# Remove the last build first, so a failed build can't reinstall the old app.
+rm -rf "$BUILT"
 xcodegen generate >/dev/null
 xcodebuild -project MyNotch.xcodeproj -scheme MyNotch -configuration Release \
     -derivedDataPath build/DerivedData build | grep -E "^\*\*|error:" || true
