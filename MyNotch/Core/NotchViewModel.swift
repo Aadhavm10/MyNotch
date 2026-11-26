@@ -9,7 +9,7 @@ enum NotchStatus: Equatable {
 }
 
 enum NotchTab: String, CaseIterable, Identifiable {
-    case nook, pomodoro, tray, clipboard, screenshots, sound
+    case nook, tray, clipboard, screenshots, pomodoro, sound
     var id: String { rawValue }
 
     var title: String {
